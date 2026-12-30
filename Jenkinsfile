@@ -19,23 +19,23 @@ pipeline {
 
         stage('2. Build') {
             steps {
-                sh 'pip install --no-cache-dir -r requirements.txt'
+                sh 'npm ci'
             }
             post {
                 failure {
-                    echo 'GAGAL di stage Build: periksa dependency di requirements.txt.'
+                    echo 'GAGAL di stage Build: periksa package.json dan package-lock.json.'
                 }
             }
         }
 
         stage('3. Unit Test') {
             steps {
-                // Gagal otomatis jika code coverage < 70%
-                sh 'pytest --cov=. --cov-report=xml --cov-fail-under=70'
+                // Pastikan di package.json ada Jest / script coverage yang menghasilkan coverage/lcov.info
+                sh 'npm test -- --coverage --coverageThreshold="{\\"global\\":{\\"lines\\":70}}"'
             }
             post {
                 failure {
-                    echo 'GAGAL di stage Unit Test: ada test yang gagal atau code coverage < 70%.'
+                    echo 'GAGAL di stage Unit Test: ada test gagal atau code coverage < 70%.'
                 }
             }
         }
@@ -59,7 +59,7 @@ pipeline {
 
         stage('5. Archive Artifact') {
             steps {
-                archiveArtifacts artifacts: '*.py,requirements.txt,coverage.xml', fingerprint: true
+                archiveArtifacts artifacts: 'package.json,package-lock.json,coverage/lcov.info', fingerprint: true
             }
             post {
                 failure {
